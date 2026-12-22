@@ -9,7 +9,6 @@
 #
 #   --cliente | --demo[=bar|pizzeria|pizzeria_mixta]   no pregunta el tipo de instalación
 #   --token-file FICHERO    el token, de un fichero (o «-» = entrada estándar)
-#   --escritorio-remoto     además, RustDesk para ver la caja desde el taller (solo con escritorio)
 #   --si                    no pide confirmación de la versión
 #   --dry-run               comprueba el equipo y dice lo que haría, sin cambiar nada
 #
@@ -22,7 +21,7 @@ IMAGE="${TPV_IMAGEN:-ghcr.io/valishin/tpv-hosteleria}"   # TPV_IMAGEN y TPV_ARQ:
 ARCH="${TPV_ARQ:-amd64}"
 GHCR_USER="${GHCR_USER:-icorebyte-tpv}"
 TPV_DIR=/opt/tpv
-MODE=""; DEMO=""; TOKEN_FILE=""; REMOTE_DESKTOP=0; YES=0; DRY_RUN=0
+MODE=""; DEMO=""; TOKEN_FILE=""; YES=0; DRY_RUN=0
 WORK=""
 
 step() { printf '\n\033[1;34m▸ %s\033[0m\n' "$*"; }
@@ -127,10 +126,9 @@ main() {
             --demo=*) MODE=demo; DEMO="${1#*=}"
                 case "$DEMO" in bar|pizzeria|pizzeria_mixta) ;; *) die "Datos de demo: bar, pizzeria o pizzeria_mixta." ;; esac ;;
             --token-file) TOKEN_FILE="${2:-}"; [ -n "$TOKEN_FILE" ] || die "Falta el fichero detrás de --token-file."; shift ;;
-            --escritorio-remoto) REMOTE_DESKTOP=1 ;;
             --si) YES=1 ;;
             --dry-run) DRY_RUN=1 ;;
-            -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+            -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
             *) die "Opción desconocida: $1 (ver: bash instalar.sh --help)" ;;
         esac
         shift
@@ -258,7 +256,6 @@ main() {
 
     local args=(--imagen "$IMAGE@$digest")
     [ "$MODE" != demo ] || args+=("--demo${DEMO:+=$DEMO}")
-    [ "$REMOTE_DESKTOP" = 0 ] || args+=(--escritorio-remoto)
     if ! bash "$dir/install.sh" "${args[@]}"; then
         die_b "La instalación no ha terminado: el motivo está justo encima. Corrígelo y vuelve a lanzar «sudo bash instalar.sh»: no se pierden datos ni claves."
     fi
